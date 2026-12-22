@@ -1,0 +1,10 @@
+round	http_A	http_B	mode	candidates
+1	200	200	normal	A,B
+2	200	503	normal	A,B
+3	200	503	normal	A
+4	503	503	normal	A
+5	503	503	fail-open	A,B
+6	200	503	fail-open	A,B
+7	200	503	normal	A
+8	200	200	normal	A
+9	200	200	normal	A,B
