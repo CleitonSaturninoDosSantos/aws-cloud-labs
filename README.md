@@ -80,3 +80,9 @@ O programa não encaminha requisições de usuários, não substitui instâncias
 In a guided Cloud Trilhas lab, I configured a two-zone AWS network, an Application Load Balancer, an Auto Scaling group of 2–4 EC2 instances, CloudWatch and SNS.
 
 Run `python3 lab.py` and `python3 -m unittest -v` with Python 3.10+. I use two local HTTP servers to illustrate how a sequence of checks affects routing decisions. The model starts with healthy targets and uses two consecutive failures or successes to change state. In rounds 5 and 6 both targets are eligible under fail-open. Round 7 restores normal selection. The exercise models eligibility only. It does not forward traffic or deploy AWS infrastructure.
+
+## Documentação técnica
+
+- [Arquitetura do laboratório](docs/architecture.md) — ambiente AWS descrito, simulador local, máquina de estados e limites do modelo.
+- [Plano de validação](docs/validation-plan.md) — testes existentes, pipeline e cenários AWS ainda não executados.
+- [Verificador de documentação](scripts/check_docs.py) — links locais, blocos de código e padrões óbvios de credenciais.
