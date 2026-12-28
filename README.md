@@ -2,13 +2,15 @@
 
 **Cleiton Saturnino dos Santos** · [Portfólio](https://cleitonsaturninodossantos.github.io/#aws) · [Testes](https://github.com/CleitonSaturninoDosSantos/aws-cloud-labs/actions/workflows/verify.yml) · [English](#english)
 
-**Público e objetivo** · Desenvolvi este estudo para praticar o diagnóstico de incidentes em uma equipe de suporte ou operações de nuvem. O laboratório mostra como investigar uma aplicação web intermitente antes de decidir se é preciso substituir uma instância. A simulação local usa dados fictícios.
+No laboratório Cloud Trilhas, configurei uma aplicação web em duas zonas de disponibilidade na AWS. Quis investigar um problema comum no suporte técnico. Quando uma instância começa a falhar, como descubro se o balanceador ainda envia tráfego para ela?
+
+Para mostrar meu raciocínio a quem trabalha com suporte e operações em nuvem, incluí uma simulação em Python que pode ser executada sem uma conta AWS.
 
 [Conheça os outros quatro projetos](https://github.com/CleitonSaturninoDosSantos)
 
 ## 01 · Por que um destino com falha ainda recebe tráfego?
 
-Em um chamado de indisponibilidade, uma resposta HTTP isolada conta apenas parte da história. Para entender a decisão do balanceador, é preciso comparar a sequência de verificações com a saúde dos demais destinos.
+Para investigar uma falha intermitente, comparo o histórico de verificações de cada instância com o estado das demais. Uma única resposta HTTP 503 pode ter consequências diferentes dependendo do que aconteceu nas rodadas anteriores.
 
 ### Minha prática na AWS
 
@@ -33,7 +35,7 @@ O diagrama resume o laboratório. Os dois destinos representam a capacidade mín
 
 ### Reprodução local
 
-O exemplo em Python foi preparado para este portfólio. Ele inicia dois servidores HTTP em portas temporárias de 127.0.0.1, consulta /health e calcula os destinos elegíveis. Os servidores são encerrados ao final. As respostas HTTP são locais e a lógica de seleção é simulada. Nenhum recurso AWS é criado.
+Na simulação, uso um programa em Python que inicia dois servidores HTTP em portas temporárias de 127.0.0.1, consulta /health e calcula os destinos elegíveis. Os servidores são encerrados ao final. As respostas HTTP são locais e a lógica de seleção é simulada. Nenhum recurso AWS é criado.
 
 Com Python 3.10 ou superior, na raiz deste repositório, execute:
 
@@ -55,12 +57,12 @@ No Windows, use `py` no lugar de `python3`. Não há dependências externas. Com
 
 O exemplo começa com destinos saudáveis já registrados e usa HTTP 200 como único sucesso. Os dois limites foram definidos em 2 para encurtar o exercício. O ALB usa por padrão 5 sucessos para recuperação e 2 falhas para retirada. Quando todos os destinos registrados falham em todas as zonas habilitadas, o ALB pode encaminhar tráfego a destinos não saudáveis. Isso não garante resposta bem-sucedida.
 
-### Roteiro para um chamado de suporte
+### Como eu investigaria um chamado
 
-1. Registrar horário, sintoma e alcance. Identificar no grupo de destinos quais instâncias falharam e o motivo informado.
-2. Em caso de código inesperado, comparar a rota e o código esperado com a resposta do servidor. Em caso de timeout, conferir a porta, o endereço de escuta e o caminho de rede.
-3. Comparar o horário da falha com eventos de inicialização, alterações de configuração e métricas do CloudWatch.
-4. Confirmar recuperação no grupo e repetir uma requisição pelo balanceador antes de encerrar o chamado.
+1. Registraria o horário, o sintoma e quem foi afetado. Consultaria o grupo de destinos para identificar as instâncias com falha e o motivo indicado.
+2. Se recebesse um código HTTP inesperado, compararia a rota e o código configurados com a resposta do servidor. Em caso de timeout, verificaria a porta, o endereço de escuta e o caminho de rede.
+3. Cruzaria o horário da falha com eventos de inicialização, alterações de configuração e métricas do CloudWatch.
+4. Antes de encerrar o chamado, confirmaria a recuperação no grupo de destinos e repetiria a requisição pelo balanceador.
 
 ### Limites
 
@@ -72,4 +74,4 @@ O programa não encaminha requisições de usuários, não substitui instâncias
 
 In a guided Cloud Trilhas lab, I configured a two-zone AWS network, an Application Load Balancer, an Auto Scaling group of 2–4 EC2 instances, CloudWatch and SNS.
 
-Run `python3 lab.py` and `python3 -m unittest -v` with Python 3.10+. Two loopback HTTP servers simulate target responses. The model starts with healthy targets and uses two consecutive failures or successes to change state. In rounds 5 and 6 both targets are eligible under fail-open. Round 7 restores normal selection. The exercise models eligibility only. It does not forward traffic or deploy AWS infrastructure.
+Run `python3 lab.py` and `python3 -m unittest -v` with Python 3.10+. I use two local HTTP servers to illustrate how a sequence of checks affects routing decisions. The model starts with healthy targets and uses two consecutive failures or successes to change state. In rounds 5 and 6 both targets are eligible under fail-open. Round 7 restores normal selection. The exercise models eligibility only. It does not forward traffic or deploy AWS infrastructure.
