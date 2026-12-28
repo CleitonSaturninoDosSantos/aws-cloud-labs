@@ -2,6 +2,10 @@
 
 **Cleiton Saturnino dos Santos** · [Portfólio](https://cleitonsaturninodossantos.github.io/#aws) · [Testes](https://github.com/CleitonSaturninoDosSantos/aws-cloud-labs/actions/workflows/verify.yml) · [English](#english)
 
+**Público e objetivo** · Desenvolvi este estudo para praticar o diagnóstico de incidentes em uma equipe de suporte ou operações de nuvem. O laboratório mostra como investigar uma aplicação web intermitente antes de decidir se é preciso substituir uma instância. A simulação local usa dados fictícios.
+
+[Conheça os outros quatro projetos](https://github.com/CleitonSaturninoDosSantos)
+
 ## 01 · Por que um destino com falha ainda recebe tráfego?
 
 Em um chamado de indisponibilidade, uma resposta HTTP isolada conta apenas parte da história. Para entender a decisão do balanceador, é preciso comparar a sequência de verificações com a saúde dos demais destinos.
