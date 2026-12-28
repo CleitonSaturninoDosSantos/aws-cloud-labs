@@ -2,9 +2,9 @@
 
 **Cleiton Saturnino dos Santos** · [Portfólio](https://cleitonsaturninodossantos.github.io/#aws) · [Testes](https://github.com/CleitonSaturninoDosSantos/aws-cloud-labs/actions/workflows/verify.yml) · [English](#english)
 
-No laboratório Cloud Trilhas, configurei uma aplicação web em duas zonas de disponibilidade na AWS. Quis investigar um problema comum no suporte técnico. Quando uma instância começa a falhar, como descubro se o balanceador ainda envia tráfego para ela?
+Em 2026, no laboratório orientado do Cloud Trilhas, montei uma infraestrutura web na AWS para praticar uma tarefa de suporte que me interessa especialmente. Se o site abre para uma pessoa e falha para outra, por onde começo a investigação?
 
-Para mostrar meu raciocínio a quem trabalha com suporte e operações em nuvem, incluí uma simulação em Python que pode ser executada sem uma conta AWS.
+Nesse exercício, distribuí a aplicação entre duas zonas de disponibilidade. Para explicar como eu investigaria uma falha em uma delas, incluí aqui uma demonstração local em Python, separada do ambiente que configurei na AWS.
 
 [Conheça os outros quatro projetos](https://github.com/CleitonSaturninoDosSantos)
 
@@ -14,7 +14,12 @@ Para investigar uma falha intermitente, comparo o histórico de verificações d
 
 ### Minha prática na AWS
 
-No laboratório orientado do Cloud Trilhas, configurei uma VPC em duas zonas de disponibilidade, sub-redes públicas e privadas e grupos de segurança. Usei Amazon Linux 2023, User Data, uma AMI e um Launch Template. Integrei o Application Load Balancer ao grupo de destinos e configurei o Auto Scaling entre 2 e 4 instâncias, além de monitoramento com CloudWatch e notificações por SNS.
+1. **Rede.** Criei uma VPC com sub-redes públicas e privadas em duas zonas de disponibilidade. Configurei o Internet Gateway, as tabelas de rotas e os Security Groups para controlar os caminhos de rede e o tráfego permitido.
+2. **Servidores.** Configurei instâncias EC2 com Amazon Linux 2023. Usei User Data para automatizar a configuração inicial. Criei uma imagem de máquina (AMI) e um Launch Template para que as próximas instâncias partissem da mesma configuração.
+3. **Distribuição de tráfego.** Configurei o Application Load Balancer, o Target Group e as verificações de integridade. Integrei o grupo de destinos ao Auto Scaling Group, com mínimo de duas e máximo de quatro instâncias nas sub-redes privadas.
+4. **Acompanhamento.** Configurei o Amazon CloudWatch para acompanhar a saúde das instâncias e o Amazon SNS para as notificações.
+
+Na hora de diagnosticar uma falha, separo duas perguntas. A instância está em execução? A aplicação nela consegue responder à requisição do balanceador? É a segunda pergunta que exploro no exemplo abaixo.
 
 ~~~mermaid
 flowchart TD
