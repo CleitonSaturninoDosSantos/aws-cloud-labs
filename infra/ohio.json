@@ -1,0 +1,432 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Cloud Trilhas / Ohio (us-east-2) - public lab example. HTTP only. AWS charges apply if deployed.",
+  "Parameters": {
+    "AmazonLinuxImage": {
+      "Type": "AWS::EC2::Image::Id",
+      "Description": "Amazon Linux 2023 x86_64 in us-east-2, with Python 3 and systemd."
+    }
+  },
+  "Resources": {
+    "Network": {
+      "Type": "AWS::EC2::VPC",
+      "Properties": {
+        "CidrBlock": "10.42.0.0/16",
+        "EnableDnsSupport": true,
+        "EnableDnsHostnames": true
+      }
+    },
+    "Gateway": {
+      "Type": "AWS::EC2::InternetGateway",
+      "Properties": {}
+    },
+    "Link": {
+      "Type": "AWS::EC2::VPCGatewayAttachment",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Network"
+        },
+        "InternetGatewayId": {
+          "Ref": "Gateway"
+        }
+      }
+    },
+    "PublicRoutes": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Network"
+        }
+      }
+    },
+    "Internet": {
+      "Type": "AWS::EC2::Route",
+      "Properties": {
+        "RouteTableId": {
+          "Ref": "PublicRoutes"
+        },
+        "DestinationCidrBlock": "0.0.0.0/0",
+        "GatewayId": {
+          "Ref": "Gateway"
+        }
+      },
+      "DependsOn": "Link"
+    },
+    "Publica": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Network"
+        },
+        "AvailabilityZone": "us-east-2a",
+        "CidrBlock": "10.42.0.0/24",
+        "MapPublicIpOnLaunch": false
+      }
+    },
+    "PublicaRoute": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "Publica"
+        },
+        "RouteTableId": {
+          "Ref": "PublicRoutes"
+        }
+      }
+    },
+    "Privatea": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Network"
+        },
+        "AvailabilityZone": "us-east-2a",
+        "CidrBlock": "10.42.10.0/24",
+        "MapPublicIpOnLaunch": false
+      }
+    },
+    "PrivateaRoutes": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Network"
+        }
+      }
+    },
+    "PrivateaRoute": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "Privatea"
+        },
+        "RouteTableId": {
+          "Ref": "PrivateaRoutes"
+        }
+      }
+    },
+    "Publicb": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Network"
+        },
+        "AvailabilityZone": "us-east-2b",
+        "CidrBlock": "10.42.1.0/24",
+        "MapPublicIpOnLaunch": false
+      }
+    },
+    "PublicbRoute": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "Publicb"
+        },
+        "RouteTableId": {
+          "Ref": "PublicRoutes"
+        }
+      }
+    },
+    "Privateb": {
+      "Type": "AWS::EC2::Subnet",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Network"
+        },
+        "AvailabilityZone": "us-east-2b",
+        "CidrBlock": "10.42.11.0/24",
+        "MapPublicIpOnLaunch": false
+      }
+    },
+    "PrivatebRoutes": {
+      "Type": "AWS::EC2::RouteTable",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Network"
+        }
+      }
+    },
+    "PrivatebRoute": {
+      "Type": "AWS::EC2::SubnetRouteTableAssociation",
+      "Properties": {
+        "SubnetId": {
+          "Ref": "Privateb"
+        },
+        "RouteTableId": {
+          "Ref": "PrivatebRoutes"
+        }
+      }
+    },
+    "WebEntry": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Network"
+        },
+        "GroupDescription": "Lab HTTP only",
+        "SecurityGroupIngress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 80,
+            "ToPort": 80,
+            "CidrIp": "0.0.0.0/0"
+          }
+        ],
+        "SecurityGroupEgress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 8080,
+            "ToPort": 8080,
+            "CidrIp": "10.42.0.0/16"
+          }
+        ]
+      }
+    },
+    "WebNodes": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Network"
+        },
+        "GroupDescription": "Lab targets from ALB only",
+        "SecurityGroupIngress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 8080,
+            "ToPort": 8080,
+            "SourceSecurityGroupId": {
+              "Ref": "WebEntry"
+            }
+          }
+        ],
+        "SecurityGroupEgress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 443,
+            "ToPort": 443,
+            "CidrIp": "127.0.0.1/32"
+          }
+        ]
+      }
+    },
+    "Balancer": {
+      "Type": "AWS::ElasticLoadBalancingV2::LoadBalancer",
+      "Properties": {
+        "Scheme": "internet-facing",
+        "Type": "application",
+        "Subnets": [
+          {
+            "Ref": "Publica"
+          },
+          {
+            "Ref": "Publicb"
+          }
+        ],
+        "SecurityGroups": [
+          {
+            "Ref": "WebEntry"
+          }
+        ]
+      },
+      "DependsOn": [
+        "Internet",
+        "PublicaRoute",
+        "PublicbRoute"
+      ]
+    },
+    "Targets": {
+      "Type": "AWS::ElasticLoadBalancingV2::TargetGroup",
+      "Properties": {
+        "VpcId": {
+          "Ref": "Network"
+        },
+        "Protocol": "HTTP",
+        "Port": 8080,
+        "HealthCheckPath": "/health",
+        "HealthyThresholdCount": 2,
+        "UnhealthyThresholdCount": 2,
+        "HealthCheckIntervalSeconds": 15,
+        "HealthCheckTimeoutSeconds": 5,
+        "TargetGroupAttributes": [
+          {
+            "Key": "deregistration_delay.timeout_seconds",
+            "Value": "15"
+          }
+        ]
+      }
+    },
+    "Listener": {
+      "Type": "AWS::ElasticLoadBalancingV2::Listener",
+      "Properties": {
+        "LoadBalancerArn": {
+          "Ref": "Balancer"
+        },
+        "Port": 80,
+        "Protocol": "HTTP",
+        "DefaultActions": [
+          {
+            "Type": "forward",
+            "TargetGroupArn": {
+              "Ref": "Targets"
+            }
+          }
+        ]
+      }
+    },
+    "Template": {
+      "Type": "AWS::EC2::LaunchTemplate",
+      "Properties": {
+        "LaunchTemplateData": {
+          "ImageId": {
+            "Ref": "AmazonLinuxImage"
+          },
+          "InstanceType": "t3.micro",
+          "CreditSpecification": {
+            "CpuCredits": "standard"
+          },
+          "MetadataOptions": {
+            "HttpTokens": "required",
+            "HttpPutResponseHopLimit": 1
+          },
+          "SecurityGroupIds": [
+            {
+              "Ref": "WebNodes"
+            }
+          ],
+          "BlockDeviceMappings": [
+            {
+              "DeviceName": "/dev/xvda",
+              "Ebs": {
+                "VolumeType": "gp3",
+                "VolumeSize": 8,
+                "Encrypted": true,
+                "DeleteOnTermination": true
+              }
+            }
+          ],
+          "UserData": {
+            "Fn::Base64": "#!/bin/bash\nset -eu\ninstall -d -m 755 /opt/lab\necho ok > /opt/lab/health\necho \"AWS Cloud Labs | online | node $(cut -c1-8 /proc/sys/kernel/random/uuid)\" > /opt/lab/index.html\ncat >/etc/systemd/system/lab.service <<'UNIT'\n[Unit]\nDescription=AWS Cloud Labs HTTP\nAfter=network.target\n[Service]\nUser=nobody\nWorkingDirectory=/opt/lab\nExecStart=/usr/bin/python3 -m http.server 8080\nRestart=on-failure\nNoNewPrivileges=true\nProtectSystem=strict\nPrivateTmp=true\n[Install]\nWantedBy=multi-user.target\nUNIT\nsystemctl daemon-reload\nsystemctl enable --now lab\n"
+          }
+        }
+      }
+    },
+    "Fleet": {
+      "Type": "AWS::AutoScaling::AutoScalingGroup",
+      "Properties": {
+        "MinSize": "2",
+        "DesiredCapacity": "2",
+        "MaxSize": "4",
+        "HealthCheckType": "ELB",
+        "HealthCheckGracePeriod": 180,
+        "VPCZoneIdentifier": [
+          {
+            "Ref": "Privatea"
+          },
+          {
+            "Ref": "Privateb"
+          }
+        ],
+        "TargetGroupARNs": [
+          {
+            "Ref": "Targets"
+          }
+        ],
+        "LaunchTemplate": {
+          "LaunchTemplateId": {
+            "Ref": "Template"
+          },
+          "Version": {
+            "Fn::GetAtt": [
+              "Template",
+              "LatestVersionNumber"
+            ]
+          }
+        },
+        "Tags": [
+          {
+            "Key": "Name",
+            "Value": "web-lab",
+            "PropagateAtLaunch": true
+          }
+        ]
+      },
+      "DependsOn": "Listener"
+    },
+    "Scaling": {
+      "Type": "AWS::AutoScaling::ScalingPolicy",
+      "Properties": {
+        "AutoScalingGroupName": {
+          "Ref": "Fleet"
+        },
+        "PolicyType": "TargetTrackingScaling",
+        "TargetTrackingConfiguration": {
+          "TargetValue": 60,
+          "PredefinedMetricSpecification": {
+            "PredefinedMetricType": "ASGAverageCPUUtilization"
+          }
+        }
+      }
+    },
+    "Notifications": {
+      "Type": "AWS::SNS::Topic",
+      "Properties": {}
+    },
+    "Alarm": {
+      "Type": "AWS::CloudWatch::Alarm",
+      "Properties": {
+        "Namespace": "AWS/ApplicationELB",
+        "MetricName": "HealthyHostCount",
+        "Statistic": "Minimum",
+        "Period": 60,
+        "EvaluationPeriods": 2,
+        "Threshold": 2,
+        "ComparisonOperator": "LessThanThreshold",
+        "TreatMissingData": "missing",
+        "Dimensions": [
+          {
+            "Name": "LoadBalancer",
+            "Value": {
+              "Fn::GetAtt": [
+                "Balancer",
+                "LoadBalancerFullName"
+              ]
+            }
+          },
+          {
+            "Name": "TargetGroup",
+            "Value": {
+              "Fn::GetAtt": [
+                "Targets",
+                "TargetGroupFullName"
+              ]
+            }
+          }
+        ],
+        "AlarmActions": [
+          {
+            "Ref": "Notifications"
+          }
+        ]
+      }
+    }
+  },
+  "Outputs": {
+    "Endpoint": {
+      "Value": {
+        "Fn::GetAtt": [
+          "Balancer",
+          "DNSName"
+        ]
+      }
+    },
+    "Group": {
+      "Value": {
+        "Ref": "Fleet"
+      }
+    },
+    "TargetArn": {
+      "Value": {
+        "Ref": "Targets"
+      }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Arquitetura do AWS Cloud Labs
 
-**Status:** laboratório orientado em AWS + simulador local executável. O código deste repositório não provisiona recursos AWS.
+**Status:** laboratório orientado em AWS + simulador local executável. Os testes e o simulador rodam sem criar recursos na AWS. Incluí uma versão adaptada do modelo de CloudFormation para consulta.
 
 ## Objetivo
 
@@ -8,7 +8,7 @@ Investigar como verificações HTTP consecutivas alteram a elegibilidade de dest
 
 ## Ambiente AWS descrito no laboratório
 
-O exercício orientado utilizou uma VPC com sub-redes públicas e privadas em duas zonas de disponibilidade, instâncias EC2 com Amazon Linux 2023, User Data, AMI e Launch Template. Um Application Load Balancer encaminha tráfego a um Target Group integrado a um Auto Scaling Group com capacidade entre 2 e 4 instâncias. CloudWatch acompanha a operação e SNS entrega notificações.
+O exercício orientado utilizou uma VPC com sub-redes públicas e privadas em duas zonas de disponibilidade, instâncias EC2 com Amazon Linux 2023, User Data, AMI e Launch Template. Um Application Load Balancer encaminha tráfego a um Target Group integrado a um Auto Scaling Group com capacidade entre 2 e 4 instâncias. CloudWatch acompanha a operação e o alarme aponta para um tópico SNS sem assinantes definidos no modelo.
 
 ~~~mermaid
 flowchart TD
@@ -64,7 +64,7 @@ A demonstração local não encaminha requisições de usuários, não reproduz 
 
 ## Limitações e próximos passos
 
-- O repositório não contém IaC para recriar o laboratório AWS.
+- No [modelo do laboratório](../infra/ohio.json), deixei a AMI como parâmetro para Amazon Linux 2023 x86_64. O arquivo usa as zonas us-east-2a e us-east-2b. Revisei a configuração localmente. A implantação desta cópia e a entrega de alertas ficam pendentes.
 - Não há teste de carga, medição de latência ou evidência de recuperação em produção.
 - Um próximo incremento útil seria adicionar cenários de timeout, falha de processo e validação de configuração de health check sem confundir o modelo local com o comportamento real do ALB.
 
