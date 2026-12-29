@@ -1,4 +1,7 @@
-# AWS Cloud Labs · Como investigo uma falha intermitente
+[![AWS Cloud Labs · Cleiton Saturnino](capa.svg)](https://cleitonsaturninodossantos.github.io/#aws)
+
+# Como investigo uma falha intermitente na AWS
+
 
 [Meu perfil](https://github.com/CleitonSaturninoDosSantos) · [Simulação no navegador](https://cleitonsaturninodossantos.github.io/#aws) · [Testes no GitHub](https://github.com/CleitonSaturninoDosSantos/aws-cloud-labs/actions/workflows/verify.yml) · [English](#english)
 
@@ -75,3 +78,7 @@ Em [test_infra.py](test_infra.py), confiro referências, sub-redes, limites de e
 ## English
 
 I configured a two-zone web environment in a guided Cloud Trilhas lab in Ohio. I used an Application Load Balancer, EC2 Auto Scaling with two to four instances, CloudWatch and SNS. I published a sanitized CloudFormation template and a separate local Python exercise. I compare nine rounds of HTTP checks to explain fail-open and recovery. I tested the local model and the template's configuration offline. I have not deployed the adapted template.
+
+---
+
+[← CRM Kadmus SaaS](https://github.com/CleitonSaturninoDosSantos/kadmus-crm-saas) · [Meu perfil](https://github.com/CleitonSaturninoDosSantos) · [Portal de matrículas na AWS →](https://github.com/CleitonSaturninoDosSantos/aws-enrollment-platform)
