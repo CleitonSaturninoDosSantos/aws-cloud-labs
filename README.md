@@ -5,6 +5,17 @@
 
 [Meu perfil](https://github.com/CleitonSaturninoDosSantos) · [Simulação no navegador](https://cleitonsaturninodossantos.github.io/#aws) · [Testes no GitHub](https://github.com/CleitonSaturninoDosSantos/aws-cloud-labs/actions/workflows/verify.yml) · [English](#english)
 
+**Por que o servidor B ainda recebe tráfego depois do primeiro erro?** Veja as três primeiras rodadas de [uma execução local](expected.tsv) de `python3 lab.py`.
+
+~~~text
+round	http_A	http_B	mode	candidates
+1	200	200	normal	A,B
+2	200	503	normal	A,B
+3	200	503	normal	A
+~~~
+
+Na rodada 2, B falha uma vez. Na 3, o segundo erro consecutivo atinge o limite que configurei no exercício e só A continua elegível. Para voltar, B precisa de duas respostas bem-sucedidas seguidas. A tabela simula a decisão com dados fictícios.
+
 Se o site abre para uma pessoa e falha para outra, por onde começo? No laboratório individual orientado do **Cloud Trilhas**, em 2026, montei uma infraestrutura web na região de Ohio, na AWS, para treinar esse tipo de diagnóstico em suporte.
 
 Aqui compartilho o [modelo de infraestrutura em CloudFormation](infra/ohio.json) e um [exercício em Python](lab.py) que qualquer pessoa pode rodar no próprio computador. No exercício, mostro por que a mesma resposta HTTP 503 tem efeitos diferentes na segunda e na terceira rodada.
